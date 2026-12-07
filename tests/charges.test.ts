@@ -16,8 +16,8 @@ describe('equity charge engine', () => {
     { broker: 'Angel One', mode: 'INTRADAY', buyFees: '12.48', sellFees: '15.18', dp: '0.00' },
     { broker: 'Upstox', mode: 'DELIVERY', buyFees: '35.48', sellFees: '57.58', dp: '20.00' },
     { broker: 'Upstox', mode: 'INTRADAY', buyFees: '12.48', sellFees: '15.18', dp: '0.00' },
-    { broker: 'Paytm Money', mode: 'DELIVERY', buyFees: '35.48', sellFees: '49.91', dp: '13.50' },
-    { broker: 'Paytm Money', mode: 'INTRADAY', buyFees: '24.28', sellFees: '26.98', dp: '0.00' },
+    { broker: 'Paytm Money', mode: 'DELIVERY', buyFees: '35.48', sellFees: '57.58', dp: '20.00' },
+    { broker: 'Paytm Money', mode: 'INTRADAY', buyFees: '6.58', sellFees: '9.28', dp: '0.00' },
     { broker: 'Dhan', mode: 'DELIVERY', buyFees: '12.38', sellFees: '25.13', dp: '12.50' },
     { broker: 'Dhan', mode: 'INTRADAY', buyFees: '3.92', sellFees: '6.92', dp: '0.00' }
   ] as const)('applies $broker $mode charges and reconciles net proceeds on both sides', scenario => {

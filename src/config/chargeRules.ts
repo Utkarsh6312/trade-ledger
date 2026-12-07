@@ -37,7 +37,8 @@ export const BROKER_RULES: Readonly<Record<Broker, ChargeRules>> = {
   Groww: {
     ...equityRates,
     pricingUrl: 'https://groww.in/pricing',
-    verifiedOn: '2026-11-23',
+    verifiedOn: '2026-12-07',
+    planNote: 'NSE IPFT follows Groww’s published rate, which differs from the NSE member tariff.',
     brokerage: { DELIVERY: cappedPercent, INTRADAY: cappedPercent },
     nseIpft: { rate: '0.000001' },
     bseIpftUnknown: true,
@@ -46,7 +47,7 @@ export const BROKER_RULES: Readonly<Record<Broker, ChargeRules>> = {
   Zerodha: {
     ...equityRates,
     pricingUrl: 'https://zerodha.com/charges/',
-    verifiedOn: '2026-11-23',
+    verifiedOn: '2026-12-07',
     brokerage: {
       DELIVERY: { rate: '0', minimum: '0', maximum: '0', floorCap: '0' },
       INTRADAY: { rate: '0.0003', minimum: '0', maximum: '20', floorCap: '0' }
@@ -59,7 +60,7 @@ export const BROKER_RULES: Readonly<Record<Broker, ChargeRules>> = {
     ...equityRates,
     ...nseSplit,
     pricingUrl: 'https://www.angelone.in/exchange-transaction-charges',
-    verifiedOn: '2026-11-23',
+    verifiedOn: '2026-12-07',
     planNote: 'Standard retail rates after introductory offers. Pro Plus pricing differs.',
     brokerage: { DELIVERY: cappedPercent, INTRADAY: cappedPercent },
     bseIpftUnknown: false,
@@ -68,7 +69,7 @@ export const BROKER_RULES: Readonly<Record<Broker, ChargeRules>> = {
   Upstox: {
     ...equityRates,
     pricingUrl: 'https://upstox.com/brokerage-charges/',
-    verifiedOn: '2026-11-23',
+    verifiedOn: '2026-12-07',
     planNote: 'Upstox Basic pricing. Upstox Plus pricing differs.',
     brokerage: {
       DELIVERY: flatTwenty,
@@ -81,18 +82,21 @@ export const BROKER_RULES: Readonly<Record<Broker, ChargeRules>> = {
   'Paytm Money': {
     ...equityRates,
     ...nseSplit,
-    pricingUrl: 'https://www.paytmmoney.com/stocks/pricing',
-    verifiedOn: '2026-11-23',
-    planNote: 'Standard brokerage and published DP fees. NSE exchange fees use the exchange tariff.',
-    brokerage: { DELIVERY: flatTwenty, INTRADAY: flatTwenty },
+    pricingUrl: 'https://static.paytmmoney.com/data/forms/statements/production/D20-I20-F20-blank-aof.pdf#page=21',
+    verifiedOn: '2026-12-07',
+    planNote: 'Uses the published account-opening tariff. Pricing can vary by account plan.',
+    brokerage: {
+      DELIVERY: flatTwenty,
+      INTRADAY: { rate: '0.0005', minimum: '0', maximum: '20', floorCap: '0' }
+    },
     bseIpftUnknown: false,
-    dp: { brokerFee: '10', depositoryFee: '3.5', waiveBrokerFeeBelow: '0' }
+    dp: { brokerFee: '16.5', depositoryFee: '3.5', waiveBrokerFeeBelow: '0' }
   },
   Dhan: {
     ...equityRates,
     ...nseSplit,
     pricingUrl: 'https://dhan.co/pricing/',
-    verifiedOn: '2026-11-23',
+    verifiedOn: '2026-12-07',
     brokerage: {
       DELIVERY: { rate: '0', minimum: '0', maximum: '0', floorCap: '0' },
       INTRADAY: { rate: '0.0003', minimum: '0', maximum: '20', floorCap: '0' }

@@ -90,7 +90,7 @@ test('a blank sell price uses the buy price across brokers', async ({ page }) =>
   for (const [broker, sell, fees] of [
     ['Angel One', '₹9,954.22', '₹69.46'],
     ['Upstox', '₹9,942.42', '₹93.06'],
-    ['Paytm Money', '₹9,950.09', '₹85.39'],
+    ['Paytm Money', '₹9,942.42', '₹93.06'],
     ['Dhan', '₹9,974.87', '₹37.51']
   ]) {
     await page.locator('.segments.brokers').getByText(broker, { exact: true }).click();

@@ -54,11 +54,16 @@
               <label><input type="radio" name="broker" value="Paytm Money"><span>Paytm Money</span></label>
               <label><input type="radio" name="broker" value="Dhan"><span>Dhan</span></label>
             </div></fieldset>
-            <fieldset><legend>Trading mode</legend><div class="segments modes">
+            <fieldset><legend>Buy trading mode</legend><div class="segments modes">
               <label><input type="radio" name="mode" value="DELIVERY" checked><span>Delivery</span></label>
               <label><input type="radio" name="mode" value="INTRADAY"><span>Intraday</span></label>
             </div></fieldset>
             <div class="fields">
+              <label>Sell trading mode<select name="sell-mode" id="sell-mode">
+                <option value="MATCH_BUY">Same as buy</option>
+                <option value="DELIVERY">Delivery</option>
+                <option value="INTRADAY">Intraday</option>
+              </select></label>
               <label>Exchange<select name="exchange" id="exchange"><option>NSE</option><option>BSE</option></select></label>
             </div>
             <section class="quote-card" aria-labelledby="quote-heading">
@@ -114,7 +119,7 @@
       <section class="card comparison" id="broker-comparison" aria-labelledby="compare-heading" hidden>
         <header class="card-header blue"><h2 id="compare-heading">Compare brokers</h2></header>
         <table>
-          <caption class="sr-only">Estimates for the same buy and sell prices, quantity, exchange, and trading mode across brokers</caption>
+          <caption class="sr-only">Estimates using the entered prices, quantity, exchange, and buy and sell trading modes across brokers</caption>
           <thead><tr><th scope="col">Broker</th><th scope="col">Buy cost</th><th scope="col">Net sell</th><th scope="col">Total fees</th></tr></thead>
           <tbody id="comparison-lines"></tbody>
         </table>

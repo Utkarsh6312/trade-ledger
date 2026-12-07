@@ -62,15 +62,21 @@
               <label>Exchange<select name="exchange" id="exchange"><option>NSE</option><option>BSE</option></select></label>
             </div>
             <section class="quote-card" aria-labelledby="quote-heading">
-              <div class="quote-head"><h3 id="quote-heading">Market price</h3><span id="quote-status" class="badge">Manual quote</span></div>
-              <label class="money-field"><span class="sr-only">Current market price in rupees</span><span aria-hidden="true">₹</span><input id="market-price" inputmode="decimal" placeholder="Enter price per share" autocomplete="off"></label>
+              <div class="quote-head"><h3 id="quote-heading">Trade prices</h3><span id="quote-status" class="badge">Manual quote</span></div>
+              <label for="market-price" class="price-label">Buy price <span class="sr-only">(₹)</span></label>
+              <div class="money-field"><span aria-hidden="true">₹</span><input id="market-price" inputmode="decimal" placeholder="Enter price per share" autocomplete="off"></div>
               <p id="quote-time" role="status">Last updated: —</p>
+              <div class="quote-head sell-price-heading">
+                <label for="sell-price" class="price-label">Sell price <span class="sr-only">(₹)</span></label>
+                <button type="button" id="same-as-buy" disabled>Same as buy</button>
+              </div>
+              <div class="money-field"><span aria-hidden="true">₹</span><input id="sell-price" inputmode="decimal" placeholder="Uses buy price if blank" autocomplete="off"></div>
             </section>
             <div class="fields trade-fields">
               <label>Quantity<input id="quantity" inputmode="numeric" value="1" autocomplete="off"></label>
               <label>Price tick (₹)<select id="tick"><option value="0.01">0.01</option><option value="0.05">0.05</option><option value="0.10">0.10</option><option value="0.50">0.50</option><option value="1">1.00</option><option value="5">5.00</option></select></label>
             </div>
-            <p class="hint" id="input-status">The same market price is used for buying and selling.</p>
+            <p class="hint" id="input-status"></p>
           </form>
         </section>
 
@@ -82,7 +88,7 @@
           </div>
           <div class="metrics">
             <article class="metric"><h3>Total buy cost</h3><strong id="buy-total">—</strong><p id="buy-note">Includes buy charges</p></article>
-            <article class="metric"><h3>Net sell at same price</h3><strong id="sell-total">—</strong><p id="sell-note">After sell charges</p><p id="sell-fee-note"></p></article>
+            <article class="metric"><h3>Net sell proceeds</h3><strong id="sell-total">—</strong><p id="sell-note">After sell charges</p><p id="sell-fee-note"></p></article>
             <article class="metric blue"><h3>Break-even price</h3><strong id="break-even">—</strong><p>Per share at the selected tick</p></article>
             <article class="metric coral"><h3>Total charges</h3><strong id="total-charges">—</strong><p>Buy and sell combined</p></article>
           </div>
@@ -105,7 +111,7 @@
       <section class="card comparison" id="broker-comparison" aria-labelledby="compare-heading" hidden>
         <header class="card-header blue"><h2 id="compare-heading">Compare brokers</h2></header>
         <table>
-          <caption class="sr-only">Estimates for the same price, quantity, exchange, and trading mode</caption>
+          <caption class="sr-only">Estimates for the same buy and sell prices, quantity, exchange, and trading mode across brokers</caption>
           <thead><tr><th scope="col">Broker</th><th scope="col">Buy cost</th><th scope="col">Net sell</th><th scope="col">Total fees</th></tr></thead>
           <tbody id="comparison-lines"></tbody>
         </table>

@@ -71,6 +71,9 @@ select{appearance:none;padding-right:30px;background-image:url("data:image/svg+x
 :root[data-theme=dark] select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23a9c7ff' stroke-width='2'/%3E%3C/svg%3E")}
 .quote-card{background:var(--quote-bg);border:var(--border);padding:10px;display:grid;gap:8px}
 .quote-head h3{font-size:.95rem;font-weight:900}
+.price-label{font-size:.88rem;font-weight:800}
+.sell-price-heading{margin-top:4px;flex-wrap:wrap}
+#same-as-buy{min-height:32px;background:var(--blue)}
 .badge{border:var(--border);background:var(--surface);padding:3px 6px;font-size:.71rem;line-height:1.2}
 .badge[data-live=true]{background:var(--lime)}
 .money-field{display:flex;align-items:center;border:var(--border);background:var(--surface);padding-left:8px;font-weight:850}

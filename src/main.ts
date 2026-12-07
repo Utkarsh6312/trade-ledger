@@ -15,7 +15,9 @@ const element = <T extends HTMLElement = HTMLElement>(id: string) => document.ge
 const input = (id: string) => element<HTMLInputElement>(id);
 const text = (id: string, value: string) => { element(id).textContent = value; };
 const form = element<HTMLFormElement>('trade-form');
-const quoteInput = input('market-price');
+const buyPriceInput = input('market-price');
+const sellPriceInput = input('sell-price');
+const sameAsBuy = element<HTMLButtonElement>('same-as-buy');
 const exchange = element<HTMLSelectElement>('exchange');
 const installButton = element<HTMLButtonElement>('install-app');
 const quoteTime = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' });
@@ -35,11 +37,11 @@ function feeText(line: ChargeLine) {
   return formatINR(line.amount);
 }
 
-function compareBrokers(trade: Omit<TradeInput, 'side'>, selectedBroker: string) {
+function compareBrokers(buyTrade: TradeInput, sellTrade: TradeInput, selectedBroker: string) {
   const rows = BROKERS.map(name => {
     const rules = BROKER_RULES[name];
-    const buy = calculateTrade({ ...trade, side: 'BUY' }, rules);
-    const sell = calculateTrade({ ...trade, side: 'SELL' }, rules);
+    const buy = calculateTrade(buyTrade, rules);
+    const sell = calculateTrade(sellTrade, rules);
     const row = document.createElement('tr');
     row.dataset.selected = String(name === selectedBroker);
     const label = document.createElement('th');
@@ -72,22 +74,27 @@ function renderTrade() {
   text('plan-note', rules.planNote ?? '');
   const mode = data.get('mode') === 'INTRADAY' ? 'INTRADAY' : 'DELIVERY';
   const venue = exchange.value === 'BSE' ? 'BSE' : 'NSE';
-  const price = parsePrice(quoteInput.value);
+  const buyPrice = parsePrice(buyPriceInput.value);
+  const sellPriceText = sellPriceInput.value.trim();
+  const sellPrice = sellPriceText ? parsePrice(sellPriceText) : buyPrice;
   const quantityText = input('quantity').value.trim();
   const quantity = Number(quantityText);
   const validQuantity = /^\d+$/.test(quantityText) && Number.isSafeInteger(quantity) && quantity >= 1 && quantity <= 1_000_000_000;
   const outputIds = ['profit', 'return', 'buy-total', 'sell-total', 'break-even', 'total-charges', 'buy-fees', 'sell-fees'];
   const profitCard = element('profit-card');
   text('result-context', [broker, mode === 'DELIVERY' ? 'Delivery' : 'Intraday'].join(' / ').toUpperCase());
-  quoteInput.setAttribute('aria-invalid', String(Boolean(quoteInput.value.trim()) && !price));
+  sameAsBuy.disabled = !buyPrice;
+  buyPriceInput.setAttribute('aria-invalid', String(Boolean(buyPriceInput.value.trim()) && !buyPrice));
+  sellPriceInput.setAttribute('aria-invalid', String(Boolean(sellPriceText) && !sellPrice));
   input('quantity').setAttribute('aria-invalid', String(!validQuantity));
-  if (!price || !validQuantity) {
+  if (!buyPrice || !sellPrice || !validQuantity) {
     element('broker-comparison').hidden = true;
     profitCard.dataset.state = 'empty';
     outputIds.forEach(id => text(id, '—'));
     text('profit-label', 'Net profit / loss');
-    text('input-status', !price ? 'Enter a positive market price to see both estimates.' :
-      'Enter a whole quantity from 1 to 1,000,000,000.');
+    text('input-status', !buyPrice ? 'Enter a positive buy price.' :
+      !sellPrice ? 'Enter a positive sell price or leave it blank to use the buy price.' :
+        'Enter a whole quantity from 1 to 1,000,000,000.');
     text('buy-note', 'Includes buy charges');
     text('sell-note', 'After sell charges');
     text('sell-fee-note', '');
@@ -96,12 +103,14 @@ function renderTrade() {
     element('charge-lines').replaceChildren();
     return;
   }
-  text('input-status', 'The same market price is used for buying and selling.');
+  text('input-status', '');
   const tick = element<HTMLSelectElement>('tick').value;
-  const trade = { price, quantity, exchange: venue, mode } as const;
-  const buy = calculateTrade({ ...trade, side: 'BUY' }, rules);
-  const sell = calculateTrade({ ...trade, side: 'SELL' }, rules);
-  const breakEven = breakEvenPrice(trade, buy.finalValue, rules, tick);
+  const trade = { quantity, exchange: venue, mode } as const;
+  const buyTrade = { ...trade, price: buyPrice, side: 'BUY' } as const;
+  const sellTrade = { ...trade, price: sellPrice, side: 'SELL' } as const;
+  const buy = calculateTrade(buyTrade, rules);
+  const sell = calculateTrade(sellTrade, rules);
+  const breakEven = breakEvenPrice(buyTrade, buy.finalValue, rules, tick);
   const profit = sell.finalValue.minus(buy.finalValue);
   const label = profit.gt(0) ? 'Net profit' : profit.lt(0) ? 'Net loss' : 'Break-even trade';
   profitCard.dataset.state = profit.gt(0) ? 'profit' : profit.lt(0) ? 'loss' : 'even';
@@ -133,15 +142,19 @@ function renderTrade() {
     return row;
   });
   element('charge-lines').replaceChildren(...rows);
-  compareBrokers(trade, broker);
+  compareBrokers(buyTrade, sellTrade, broker);
 }
 
 form.addEventListener('submit', event => event.preventDefault());
 form.addEventListener('input', event => {
-  if (event.target === quoteInput) {
-    manualTime = parsePrice(quoteInput.value) ? Date.now() : undefined;
+  if (event.target === buyPriceInput) {
+    manualTime = parsePrice(buyPriceInput.value) ? Date.now() : undefined;
     renderQuote();
   }
+  renderTrade();
+});
+sameAsBuy.addEventListener('click', () => {
+  sellPriceInput.value = buyPriceInput.value.trim();
   renderTrade();
 });
 renderQuote();

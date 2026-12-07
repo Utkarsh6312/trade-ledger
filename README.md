@@ -35,7 +35,7 @@ If the published page loads without styles, check the Pages source. Publishing f
 
 ## Market quotes
 
-Enter one market price to compare the total cost of buying with the net amount from selling at that same price. The quote is applied instantly to both sides. The manual timestamp records when you entered it.
+Enter the buy and sell prices per share to estimate the total buy cost, net sell proceeds, and profit or loss. Leave the sell price blank to use the buy price automatically, or click **Same as buy** to copy the current buy price into the sell field. The manual timestamp records when you entered the buy price.
 
 ## Install the app
 

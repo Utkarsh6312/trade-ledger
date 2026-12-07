@@ -13,7 +13,7 @@ test('dark mode styles the calculator and persists across reloads', async ({ pag
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   await expect(root).toHaveCSS('color-scheme', 'dark');
   await expect(exchange).toHaveCSS('background-color', 'rgb(24, 31, 43)');
-  await page.getByLabel('Current market price in rupees').fill('250');
+  await page.getByLabel('Buy price (₹)').fill('250');
   await expect(page.locator('#profit-label')).toHaveText('Net loss');
   await expect(page.locator('#profit-card')).toHaveCSS('background-color', 'rgb(56, 36, 47)');
   expect(await root.evaluate(node => node.scrollWidth)).toBeLessThanOrEqual(320);
@@ -29,7 +29,7 @@ test('dark mode styles the calculator and persists across reloads', async ({ pag
 test('mobile calculator changes broker and mode, shows losses, and expands fees', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
-  await page.getByLabel('Current market price in rupees').fill('250');
+  await page.getByLabel('Buy price (₹)').fill('250');
   await expect(page.locator('#profit-label')).toHaveText('Net loss');
   const original = await page.locator('#buy-total').textContent();
   await page.locator('.segments.brokers').getByText('Zerodha', { exact: true }).click();
@@ -65,7 +65,7 @@ test('production assets and calculator work under a Pages repository subpath', a
     await expect(page.locator('#profit')).toHaveText('—');
     await expect(page.locator('#profit-card')).toHaveCSS('background-color', 'rgb(163, 223, 255)');
     await expect(page.locator('#quote-status')).toHaveText('Manual quote');
-    await page.getByLabel('Current market price in rupees').fill('240');
+    await page.getByLabel('Buy price (₹)').fill('240');
     await expect(page.locator('#profit-card')).toHaveCSS('background-color', 'rgb(255, 156, 133)');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1280);
     expect(errors).toEqual([]);
@@ -74,14 +74,12 @@ test('production assets and calculator work under a Pages repository subpath', a
   }
 });
 
-test('one market price instantly calculates buy cost and same-price net sell value', async ({ page }) => {
+test('a blank sell price uses the buy price across brokers', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#buy-total')).toHaveText('—');
-  await expect(page.getByLabel('Buy price (₹)')).toHaveCount(0);
-  await expect(page.getByLabel('Sell price (₹)')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Use as buy' })).toHaveCount(0);
   await page.getByLabel('Quantity').fill('10');
-  await page.getByLabel('Current market price in rupees').fill('₹1,000');
+  await page.getByLabel('Buy price (₹)').fill('₹1,000');
+  await expect(page.getByLabel('Sell price (₹)')).toHaveValue('');
   await expect(page.locator('#quote-status')).toHaveText('Manual quote');
   await expect(page.locator('#quote-time')).toContainText('IST');
   await expect(page.locator('#buy-total')).toHaveText('₹10,023.69');
@@ -101,8 +99,41 @@ test('one market price instantly calculates buy cost and same-price net sell val
   }
   await expect(page.locator('#result-context')).toHaveText('DHAN / DELIVERY');
   await page.getByLabel('Exchange').selectOption('BSE');
-  await expect(page.getByLabel('Current market price in rupees')).toHaveValue('₹1,000');
+  await expect(page.getByLabel('Buy price (₹)')).toHaveValue('₹1,000');
   await expect(page.locator('#charge-notice')).toContainText('BSE');
-  await page.getByLabel('Current market price in rupees').clear();
+  await page.getByLabel('Buy price (₹)').clear();
   await expect(page.locator('#sell-total')).toHaveText('—');
+});
+
+test('an explicit sell price updates both estimates and can be replaced with the buy price', async ({ page }) => {
+  await page.goto('/');
+  const buyPrice = page.getByLabel('Buy price (₹)');
+  const sellPrice = page.getByLabel('Sell price (₹)');
+  const copyPrice = page.getByRole('button', { name: 'Same as buy' });
+  const growwSell = page.locator('#comparison-lines tr[data-selected=true] td').nth(1);
+  await expect(copyPrice).toBeDisabled();
+  await buyPrice.fill('₹1,000');
+  await page.getByLabel('Quantity').fill('10');
+  const breakEven = await page.locator('#break-even').textContent();
+  const timestamp = await page.locator('#quote-time').textContent();
+
+  await sellPrice.fill('1100');
+  await expect(page.locator('#profit-label')).toHaveText('Net profit');
+  await expect(page.locator('#buy-total')).toHaveText('₹10,023.69');
+  await expect(page.locator('#break-even')).toHaveText(breakEven!);
+  await expect(page.locator('#quote-time')).toHaveText(timestamp!);
+  await expect(page.locator('#sell-total')).toHaveText(/^₹10,9/);
+  await expect(growwSell).toHaveText((await page.locator('#sell-total').textContent())!);
+
+  await sellPrice.fill('0');
+  await expect(sellPrice).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#sell-total')).toHaveText('—');
+  await copyPrice.click();
+  await expect(sellPrice).toHaveValue('₹1,000');
+  await expect(sellPrice).toHaveAttribute('aria-invalid', 'false');
+  await expect(page.locator('#sell-total')).toHaveText('₹9,954.21');
+  await buyPrice.fill('900');
+  await expect(sellPrice).toHaveValue('₹1,000');
+  await sellPrice.clear();
+  await expect(page.locator('#sell-total')).toHaveText(/^₹8,9/);
 });

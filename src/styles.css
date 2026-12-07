@@ -72,6 +72,8 @@ select{appearance:none;padding-right:30px;background-image:url("data:image/svg+x
 .quote-card{background:var(--quote-bg);border:var(--border);padding:10px;display:grid;gap:8px}
 .quote-head h3{font-size:.95rem;font-weight:900}
 .price-label{font-size:.88rem;font-weight:800}
+.price-fields,.price-group{display:grid;gap:8px}
+.sell-first-mode{grid-column:1/-1}
 .sell-price-heading{margin-top:4px;flex-wrap:wrap}
 .price-actions{display:flex;flex-wrap:wrap;gap:8px}
 .price-actions button{min-height:32px;background:var(--blue)}

@@ -1,6 +1,6 @@
 import './styles.css';
 import { calculateTrade } from './calculations/charges';
-import { breakEvenPrice } from './calculations/profit';
+import { breakEvenBuyPrice, breakEvenPrice } from './calculations/profit';
 import { formatINR } from './calculations/rounding';
 import { BROKERS, BROKER_RULES, isBroker } from './config/chargeRules';
 import { parsePrice } from './quotes';
@@ -17,6 +17,9 @@ const text = (id: string, value: string) => { element(id).textContent = value; }
 const form = element<HTMLFormElement>('trade-form');
 const buyPriceInput = input('market-price');
 const sellPriceInput = input('sell-price');
+const priceFields = element('price-fields');
+const buyPriceGroup = element('buy-price-group');
+const sellPriceGroup = element('sell-price-group');
 const sameAsBuy = element<HTMLButtonElement>('same-as-buy');
 const swapPrices = element<HTMLButtonElement>('swap-prices');
 const exchange = element<HTMLSelectElement>('exchange');
@@ -73,21 +76,29 @@ function renderTrade() {
   source.href = rules.pricingUrl;
   source.textContent = `${broker} pricing`;
   text('plan-note', rules.planNote ?? '');
-  const buyMode = data.get('mode') === 'INTRADAY' ? 'INTRADAY' : 'DELIVERY';
-  const selectedSellMode = data.get('sell-mode');
-  const sellMode = selectedSellMode === 'INTRADAY' || selectedSellMode === 'DELIVERY' ? selectedSellMode : buyMode;
-  const mixedModes = buyMode !== sellMode;
+  const selectedMode = data.get('mode');
+  const sellFirst = selectedMode === 'INTRADAY_SHORT';
+  const mode = sellFirst || selectedMode === 'INTRADAY' ? 'INTRADAY' : 'DELIVERY';
+  const entryPriceGroup = sellFirst ? sellPriceGroup : buyPriceGroup;
+  if (priceFields.firstElementChild !== entryPriceGroup) {
+    priceFields.prepend(entryPriceGroup);
+    text('buy-price-label', sellFirst ? 'Buy exit price' : 'Buy price');
+    text('sell-price-label', sellFirst ? 'Sell entry price' : 'Sell price');
+    sellPriceInput.placeholder = sellFirst ? 'Enter price per share' : 'Uses buy price if blank';
+  }
   const venue = exchange.value === 'BSE' ? 'BSE' : 'NSE';
   const buyPrice = parsePrice(buyPriceInput.value);
   const sellPriceText = sellPriceInput.value.trim();
-  const sellPrice = sellPriceText ? parsePrice(sellPriceText) : buyPrice;
+  const sellPrice = sellFirst || sellPriceText ? parsePrice(sellPriceText) : buyPrice;
   const quantityText = input('quantity').value.trim();
   const quantity = Number(quantityText);
   const validQuantity = /^\d+$/.test(quantityText) && Number.isSafeInteger(quantity) && quantity >= 1 && quantity <= 1_000_000_000;
   const outputIds = ['profit', 'return', 'buy-total', 'sell-total', 'break-even', 'total-charges', 'buy-fees', 'sell-fees'];
   const profitCard = element('profit-card');
-  const modeSummary = mixedModes ? `BUY ${buyMode} / SELL ${sellMode}` : buyMode;
-  text('result-context', `${broker.toUpperCase()} / ${modeSummary}`);
+  text('result-context', `${broker.toUpperCase()} / ${mode}${sellFirst ? ' / SELL FIRST' : ''}`);
+  const breakEvenLabel = sellFirst ? 'Break-even buy price' : 'Break-even price';
+  text('break-even-label', breakEvenLabel);
+  text('break-even-note', sellFirst ? 'Highest buy exit price at the selected tick' : 'Per share at the selected tick');
   sameAsBuy.disabled = !buyPrice;
   swapPrices.disabled = !(buyPrice && sellPriceText && sellPrice);
   buyPriceInput.setAttribute('aria-invalid', String(Boolean(buyPriceInput.value.trim()) && !buyPrice));
@@ -98,9 +109,10 @@ function renderTrade() {
     profitCard.dataset.state = 'empty';
     outputIds.forEach(id => text(id, '—'));
     text('profit-label', 'Net profit / loss');
-    text('input-status', !buyPrice ? 'Enter a positive buy price.' :
-      !sellPrice ? 'Enter a positive sell price or leave it blank to use the buy price.' :
-        'Enter a whole quantity from 1 to 1,000,000,000.');
+    text('input-status', sellFirst && !sellPrice ? 'Enter a positive sell entry price.' :
+      !buyPrice ? (sellFirst ? 'Enter a positive buy exit price.' : 'Enter a positive buy price.') :
+        !sellPrice ? 'Enter a positive sell price or leave it blank to use the buy price.' :
+          'Enter a whole quantity from 1 to 1,000,000,000.');
     text('buy-note', 'Includes buy charges');
     text('sell-note', 'After sell charges');
     text('sell-fee-note', '');
@@ -111,32 +123,34 @@ function renderTrade() {
   }
   text('input-status', '');
   const tick = element<HTMLSelectElement>('tick').value;
-  const trade = { quantity, exchange: venue } as const;
-  const buyTrade = { ...trade, mode: buyMode, price: buyPrice, side: 'BUY' } as const;
-  const sellTrade = { ...trade, mode: sellMode, price: sellPrice, side: 'SELL' } as const;
+  const trade = { quantity, exchange: venue, mode } as const;
+  const buyTrade = { ...trade, price: buyPrice, side: 'BUY' } as const;
+  const sellTrade = { ...trade, price: sellPrice, side: 'SELL' } as const;
   const buy = calculateTrade(buyTrade, rules);
   const sell = calculateTrade(sellTrade, rules);
-  const breakEven = breakEvenPrice(sellTrade, buy.finalValue, rules, tick);
+  const breakEven = sellFirst
+    ? breakEvenBuyPrice(buyTrade, sell.finalValue, rules, tick)
+    : breakEvenPrice(buyTrade, buy.finalValue, rules, tick);
   const profit = sell.finalValue.minus(buy.finalValue);
   const label = profit.gt(0) ? 'Net profit' : profit.lt(0) ? 'Net loss' : 'Break-even trade';
   profitCard.dataset.state = profit.gt(0) ? 'profit' : profit.lt(0) ? 'loss' : 'even';
   text('profit-label', label);
   text('profit', formatINR(profit));
-  const percent = profit.div(buy.finalValue).mul(100);
-  text('return', `${percent.gt(0) ? '+' : ''}${percent.toFixed(2)}% return`);
+  const percent = profit.div(sellFirst ? sell.gross : buy.finalValue).mul(100);
+  text('return', `${percent.gt(0) ? '+' : ''}${percent.toFixed(2)}% ${sellFirst ? 'of entry value' : 'return'}`);
   text('buy-total', formatINR(buy.finalValue));
   text('sell-total', formatINR(sell.finalValue));
   text('buy-note', `${formatINR(buy.finalValue.div(quantity))} per share incl. fees`);
   text('sell-note', `${formatINR(sell.finalValue.div(quantity))} per share after fees`);
   text('sell-fee-note', `Sell charges: ${formatINR(sell.totalCharges)}`);
-  text('break-even', formatINR(breakEven));
+  text('break-even', breakEven ? formatINR(breakEven) : '—');
+  if (!breakEven) text('break-even-note', 'No positive buy exit price at the selected tick breaks even.');
   text('total-charges', formatINR(buy.totalCharges.plus(sell.totalCharges)));
   text('buy-fees', formatINR(buy.totalCharges));
   text('sell-fees', formatINR(sell.totalCharges));
-  const notices = new Set([...buy.notices, ...sell.notices]);
-  if (mixedModes) notices.add('Mixed-mode estimates apply each selected mode’s charges to its own side.');
-  text('charge-notice', [...notices].join(' '));
-  text('result-announcement', `${label}: ${formatINR(profit)}. Break-even: ${formatINR(breakEven)} per share.`);
+  text('charge-notice', [...new Set([...buy.notices, ...sell.notices])].join(' '));
+  const breakEvenAnnouncement = breakEven ? `${breakEvenLabel}: ${formatINR(breakEven)} per share.` : 'No break-even price at the selected tick.';
+  text('result-announcement', `${label}: ${formatINR(profit)}. ${breakEvenAnnouncement}`);
   const rows = buy.charges.map((fee, index) => {
     const row = document.createElement('tr');
     const heading = document.createElement('th');

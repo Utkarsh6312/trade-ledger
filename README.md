@@ -35,6 +35,8 @@ If the published page loads without styles, check the Pages source. Publishing f
 
 ## Market quotes
 
+For a short intraday trade, select **Intraday · Sell first** and enter the sell entry and buy exit prices. Net profit is the sell proceeds after fees minus the buy exit cost including fees. The break-even buy price is the highest exit price at the selected tick that avoids a loss. The percentage shown uses the gross sell entry value.
+
 Enter the buy and sell prices per share to estimate the total buy cost, net sell proceeds, and profit or loss. Leave the sell price blank to use the buy price automatically, or click **Same as buy** to copy the current buy price into the sell field. Use **Swap prices** to exchange two entered prices. The manual timestamp records when the buy price was last updated.
 
 ## Install the app
@@ -43,7 +45,7 @@ Open the deployed site and select **Install app** when your browser offers it. O
 
 ## Calculation scope
 
-- Standard resident retail cash-equity estimates for one buy and one sell order on the same exchange. Sell trading mode defaults to **Same as buy**. Select **Delivery** or **Intraday** to estimate the sell side separately. Profit uses the actual selections for both sides, and break-even uses the selected sell mode. The calculator covers normal equity orders and their per-trade fees.
+- Standard resident retail cash-equity estimates for one buy and one sell order in the same mode and exchange. No ETF, debt, F&O, MTF, or account-level fees. Closing the position normally is assumed.
 - The Groww estimate uses the standard male-holder delivery DP fee and waives the broker component below ₹100. It follows Groww's published NSE IPFT rate, which differs from the NSE member tariff. [Groww pricing](https://groww.in/pricing), [Groww's charge breakdown](https://groww.in/help/stocks/sx-reports/what-are-the-different-charges-mentioned-in-the-report), [NSE cash-market circular](https://nsearchives.nseindia.com/content/circulars/FA73061.pdf)
 - [Zerodha pricing](https://zerodha.com/charges/) lists zero standard delivery brokerage, the intraday order cap, and ₹15.34 standard DP including GST. [Zerodha exchange fees](https://support.zerodha.com/category/account-opening/resident-individual/ri-charges/articles/exchange-transaction-charges) include NSE IPFT.
 - [Angel One pricing](https://www.angelone.in/exchange-transaction-charges), [brokerage support](https://www.angelone.in/support/charges-and-cashbacks/brokerage-charges), and [DP support](https://www.angelone.in/support/charges-and-cashbacks/dp-charges) are the sources for standard retail pricing after promotional offers. The estimate excludes Pro Plus.

@@ -3,6 +3,22 @@ import type { ChargeRules } from '../config/chargeRules';
 import type { TradeInput } from '../types';
 import { calculateTrade } from './charges';
 
+export function breakEvenBuyPrice(input: Omit<TradeInput, 'side'>, sellProceeds: Decimal, rules: ChargeRules, tickSize: string) {
+  const tick = new Decimal(tickSize);
+  let low = new Decimal(0);
+  let high = Decimal.max(0, sellProceeds.div(input.quantity).div(tick).floor());
+
+  // Buy cost is nondecreasing, and gross buy value alone sets the upper bound.
+  while (low.lt(high)) {
+    const middle = low.plus(high).plus(1).div(2).floor();
+    const buy = calculateTrade({ ...input, side: 'BUY', price: middle.mul(tick) }, rules);
+    if (buy.finalValue.lte(sellProceeds)) low = middle;
+    else high = middle.minus(1);
+  }
+
+  return low.gt(0) ? low.mul(tick) : undefined;
+}
+
 export function breakEvenPrice(input: Omit<TradeInput, 'side'>, buyCost: Decimal, rules: ChargeRules, tickSize: string) {
   const tick = new Decimal(tickSize);
   const sellAt = (index: Decimal) =>

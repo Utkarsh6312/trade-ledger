@@ -1,33 +1,31 @@
 import { expect, test } from '@playwright/test';
 
-test('sell trading mode changes sell charges, profit, break-even, and broker estimates', async ({ page }) => {
+test('sell-first intraday uses the sell entry and buy exit with intraday charges', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto('/');
-  const sellMode = page.getByLabel('Sell trading mode');
-  const breakEven = page.locator('#break-even');
-  const selectedBroker = page.locator('#comparison-lines tr[data-selected=true]');
-  await expect(sellMode).toHaveValue('MATCH_BUY');
-  await page.getByLabel('Buy price (₹)').fill('100');
+  await expect(page.getByLabel('Sell trading mode')).toHaveCount(0);
+  await page.getByText('Intraday · Sell first', { exact: true }).click();
+  const entry = page.getByLabel('Sell entry price (₹)');
+  const exit = page.getByLabel('Buy exit price (₹)');
+  await entry.fill('110');
   await page.getByLabel('Quantity').fill('100');
-  await expect(page.locator('#profit')).toHaveText('-₹69.48');
-  await expect(breakEven).toHaveText('₹100.70');
-
-  await sellMode.selectOption('INTRADAY');
-  await expect(page.locator('#result-context')).toHaveText('GROWW / BUY DELIVERY / SELL INTRADAY');
-  await expect(page.locator('#buy-total')).toHaveText('₹10,023.69');
-  await expect(page.locator('#sell-total')).toHaveText('₹9,984.81');
-  await expect(page.locator('#profit')).toHaveText('-₹38.88');
-  await expect(breakEven).toHaveText('₹100.39');
-  await expect(selectedBroker.locator('td').nth(1)).toHaveText('₹9,984.81');
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-
-  await page.getByRole('group', { name: 'Buy trading mode' }).getByText('Intraday', { exact: true }).click();
-  await sellMode.selectOption('DELIVERY');
+  await expect(page.locator('#profit')).toHaveText('—');
+  await exit.fill('100');
+  await expect(page.locator('#result-context')).toHaveText('GROWW / INTRADAY / SELL FIRST');
+  await expect(page.locator('#sell-total')).toHaveText('₹10,983.60');
   await expect(page.locator('#buy-total')).toHaveText('₹10,012.49');
-  await expect(page.locator('#sell-total')).toHaveText('₹9,954.21');
-  await sellMode.selectOption('MATCH_BUY');
-  await expect(page.locator('#result-context')).toHaveText('GROWW / INTRADAY');
-  await expect(page.locator('#sell-total')).toHaveText('₹9,984.81');
+  await expect(page.locator('#profit')).toHaveText('₹971.11');
+  await expect(page.locator('#return')).toHaveText('+8.83% of entry value');
+  await expect(page.locator('#break-even')).toHaveText('₹109.69');
+  await expect(page.locator('#comparison-lines tr[data-selected=true] td').nth(1)).toHaveText('₹10,983.60');
+  await exit.fill('109.69');
+  await expect(page.locator('#profit-label')).toHaveText('Net profit');
+  await exit.fill('109.70');
+  await expect(page.locator('#profit-label')).toHaveText('Net loss');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.getByText('Delivery', { exact: true }).click();
+  await expect(page.getByLabel('Buy price (₹)')).toHaveValue('109.70');
+  await expect(page.getByLabel('Sell price (₹)')).toHaveValue('110');
 });
 
 test('dark mode styles the calculator and persists across reloads', async ({ page }) => {
@@ -67,7 +65,7 @@ test('mobile calculator changes broker and mode, shows losses, and expands fees'
   await expect(page.locator('#active-pricing')).toHaveAttribute('href', 'https://zerodha.com/charges/');
   await expect(page.locator('#rates-verified')).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}$/);
   await expect(page.getByRole('row', { name: /DP charge/ })).toContainText('₹13.00');
-  await page.getByRole('group', { name: 'Buy trading mode' }).getByText('Intraday', { exact: true }).click();
+  await page.getByText('Intraday', { exact: true }).click();
   await expect(page.getByRole('row', { name: /DP charge/ })).not.toContainText('₹13.00');
   await expect(page.locator('#profit-label')).toHaveText('Net loss');
   await expect(page.locator('#sell-fee-note')).toContainText('Sell charges: ₹');

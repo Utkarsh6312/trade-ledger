@@ -68,7 +68,10 @@
               <p id="quote-time" role="status">Last updated: —</p>
               <div class="quote-head sell-price-heading">
                 <label for="sell-price" class="price-label">Sell price <span class="sr-only">(₹)</span></label>
-                <button type="button" id="same-as-buy" disabled>Same as buy</button>
+                <div class="price-actions">
+                  <button type="button" id="same-as-buy" disabled>Same as buy</button>
+                  <button type="button" id="swap-prices" disabled>Swap prices</button>
+                </div>
               </div>
               <div class="money-field"><span aria-hidden="true">₹</span><input id="sell-price" inputmode="decimal" placeholder="Uses buy price if blank" autocomplete="off"></div>
             </section>

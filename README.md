@@ -35,7 +35,7 @@ If the published page loads without styles, check the Pages source. Publishing f
 
 ## Market quotes
 
-Enter the buy and sell prices per share to estimate the total buy cost, net sell proceeds, and profit or loss. Leave the sell price blank to use the buy price automatically, or click **Same as buy** to copy the current buy price into the sell field. The manual timestamp records when you entered the buy price.
+Enter the buy and sell prices per share to estimate the total buy cost, net sell proceeds, and profit or loss. Leave the sell price blank to use the buy price automatically, or click **Same as buy** to copy the current buy price into the sell field. Use **Swap prices** to exchange two entered prices. The manual timestamp records when the buy price was last updated.
 
 ## Install the app
 

@@ -137,3 +137,32 @@ test('an explicit sell price updates both estimates and can be replaced with the
   await sellPrice.clear();
   await expect(page.locator('#sell-total')).toHaveText(/^₹8,9/);
 });
+
+test('swapping two valid prices recalculates the trade and broker comparison', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/');
+  const buyPrice = page.getByLabel('Buy price (₹)');
+  const sellPrice = page.getByLabel('Sell price (₹)');
+  const swapPrices = page.getByRole('button', { name: 'Swap prices' });
+  await expect(swapPrices).toBeDisabled();
+  await buyPrice.fill('₹1,000');
+  await page.getByLabel('Quantity').fill('10');
+  await expect(swapPrices).toBeDisabled();
+  await sellPrice.fill('0');
+  await expect(swapPrices).toBeDisabled();
+  await sellPrice.fill('1100');
+  await expect(page.locator('#profit-label')).toHaveText('Net profit');
+
+  await swapPrices.press('Enter');
+  await expect(buyPrice).toHaveValue('1100');
+  await expect(sellPrice).toHaveValue('₹1,000');
+  await expect(page.locator('#profit-label')).toHaveText('Net loss');
+  await expect(page.locator('#sell-total')).toHaveText('₹9,954.21');
+  await expect(page.locator('#comparison-lines tr[data-selected=true] td').nth(1)).toHaveText('₹9,954.21');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+
+  await swapPrices.click();
+  await expect(buyPrice).toHaveValue('₹1,000');
+  await expect(sellPrice).toHaveValue('1100');
+  await expect(page.locator('#profit-label')).toHaveText('Net profit');
+});

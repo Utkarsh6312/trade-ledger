@@ -18,6 +18,7 @@ const form = element<HTMLFormElement>('trade-form');
 const buyPriceInput = input('market-price');
 const sellPriceInput = input('sell-price');
 const sameAsBuy = element<HTMLButtonElement>('same-as-buy');
+const swapPrices = element<HTMLButtonElement>('swap-prices');
 const exchange = element<HTMLSelectElement>('exchange');
 const installButton = element<HTMLButtonElement>('install-app');
 const quoteTime = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' });
@@ -84,6 +85,7 @@ function renderTrade() {
   const profitCard = element('profit-card');
   text('result-context', [broker, mode === 'DELIVERY' ? 'Delivery' : 'Intraday'].join(' / ').toUpperCase());
   sameAsBuy.disabled = !buyPrice;
+  swapPrices.disabled = !(buyPrice && sellPriceText && sellPrice);
   buyPriceInput.setAttribute('aria-invalid', String(Boolean(buyPriceInput.value.trim()) && !buyPrice));
   sellPriceInput.setAttribute('aria-invalid', String(Boolean(sellPriceText) && !sellPrice));
   input('quantity').setAttribute('aria-invalid', String(!validQuantity));
@@ -156,6 +158,10 @@ form.addEventListener('input', event => {
 sameAsBuy.addEventListener('click', () => {
   sellPriceInput.value = buyPriceInput.value.trim();
   renderTrade();
+});
+swapPrices.addEventListener('click', () => {
+  [buyPriceInput.value, sellPriceInput.value] = [sellPriceInput.value, buyPriceInput.value];
+  buyPriceInput.dispatchEvent(new Event('input', { bubbles: true }));
 });
 renderQuote();
 renderTrade();

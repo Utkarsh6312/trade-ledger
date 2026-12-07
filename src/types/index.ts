@@ -7,5 +7,13 @@ export type ChargeName = 'Brokerage' | 'STT' | 'Stamp duty' | 'Exchange transact
 export interface ChargeLine {
   name: ChargeName; raw: Decimal; amount: Decimal; status?: 'included' | 'unknown';
 }
-export interface TradeInput { price: Decimal.Value; quantity: number; exchange: Exchange; mode: TradeMode; side: Side }
+export interface TradeInput {
+  price: Decimal.Value;
+  quantity: number;
+  exchange: Exchange;
+  mode: TradeMode;
+  side: Side;
+  bseFeePercent?: Decimal.Value;
+  femaleFirstHolder?: boolean;
+}
 export interface TradeCalculation { gross: Decimal; charges: ChargeLine[]; totalCharges: Decimal; finalValue: Decimal; notices: string[] }

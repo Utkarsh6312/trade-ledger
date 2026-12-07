@@ -23,6 +23,8 @@ const sellPriceGroup = element('sell-price-group');
 const sameAsBuy = element<HTMLButtonElement>('same-as-buy');
 const swapPrices = element<HTMLButtonElement>('swap-prices');
 const exchange = element<HTMLSelectElement>('exchange');
+const bseFeeInput = input('bse-fee');
+const dematHolder = element<HTMLSelectElement>('demat-holder');
 const installButton = element<HTMLButtonElement>('install-app');
 const quoteTime = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' });
 let manualTime: number | undefined;
@@ -87,6 +89,11 @@ function renderTrade() {
     sellPriceInput.placeholder = sellFirst ? 'Enter price per share' : 'Uses buy price if blank';
   }
   const venue = exchange.value === 'BSE' ? 'BSE' : 'NSE';
+  element('bse-fee-field').hidden = venue !== 'BSE';
+  element('demat-holder-field').hidden = mode !== 'DELIVERY';
+  const validBseFee = venue !== 'BSE' || bseFeeInput.validity.valid;
+  const bseFeePercent = venue === 'BSE' ? bseFeeInput.value || undefined : undefined;
+  bseFeeInput.setAttribute('aria-invalid', String(!validBseFee));
   const buyPrice = parsePrice(buyPriceInput.value);
   const sellPriceText = sellPriceInput.value.trim();
   const sellPrice = sellFirst || sellPriceText ? parsePrice(sellPriceText) : buyPrice;
@@ -104,7 +111,7 @@ function renderTrade() {
   buyPriceInput.setAttribute('aria-invalid', String(Boolean(buyPriceInput.value.trim()) && !buyPrice));
   sellPriceInput.setAttribute('aria-invalid', String(Boolean(sellPriceText) && !sellPrice));
   input('quantity').setAttribute('aria-invalid', String(!validQuantity));
-  if (!buyPrice || !sellPrice || !validQuantity) {
+  if (!buyPrice || !sellPrice || !validQuantity || !validBseFee) {
     element('broker-comparison').hidden = true;
     profitCard.dataset.state = 'empty';
     outputIds.forEach(id => text(id, '—'));
@@ -112,7 +119,8 @@ function renderTrade() {
     text('input-status', sellFirst && !sellPrice ? 'Enter a positive sell entry price.' :
       !buyPrice ? (sellFirst ? 'Enter a positive buy exit price.' : 'Enter a positive buy price.') :
         !sellPrice ? 'Enter a positive sell price or leave it blank to use the buy price.' :
-          'Enter a whole quantity from 1 to 1,000,000,000.');
+          !validQuantity ? 'Enter a whole quantity from 1 to 1,000,000,000.' :
+            'Enter a BSE transaction fee from 0% to 1%, or leave it blank for the standard A/B rate.');
     text('buy-note', 'Includes buy charges');
     text('sell-note', 'After sell charges');
     text('sell-fee-note', '');
@@ -123,7 +131,7 @@ function renderTrade() {
   }
   text('input-status', '');
   const tick = element<HTMLSelectElement>('tick').value;
-  const trade = { quantity, exchange: venue, mode } as const;
+  const trade = { quantity, exchange: venue, mode, bseFeePercent, femaleFirstHolder: dematHolder.value === 'female' } as const;
   const buyTrade = { ...trade, price: buyPrice, side: 'BUY' } as const;
   const sellTrade = { ...trade, price: sellPrice, side: 'SELL' } as const;
   const buy = calculateTrade(buyTrade, rules);

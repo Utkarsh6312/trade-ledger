@@ -16,7 +16,7 @@ export interface ChargeRules {
   nseIpft: { rate: string } | 'included';
   bseIpftUnknown: boolean;
   gst: string;
-  dp: { brokerFee: string; depositoryFee: string; waiveBrokerFeeBelow: string };
+  dp: { brokerFee: string; depositoryFee: string; waiveBrokerFeeBelow: string; femaleHolderDiscount?: string };
 }
 
 const equityRates = {
@@ -42,7 +42,7 @@ export const BROKER_RULES: Readonly<Record<Broker, ChargeRules>> = {
     brokerage: { DELIVERY: cappedPercent, INTRADAY: cappedPercent },
     nseIpft: { rate: '0.000001' },
     bseIpftUnknown: true,
-    dp: { brokerFee: '16.5', depositoryFee: '3.5', waiveBrokerFeeBelow: '100' }
+    dp: { brokerFee: '16.5', depositoryFee: '3.5', waiveBrokerFeeBelow: '100', femaleHolderDiscount: '0.25' }
   },
   Zerodha: {
     ...equityRates,
@@ -54,7 +54,7 @@ export const BROKER_RULES: Readonly<Record<Broker, ChargeRules>> = {
     },
     nseIpft: 'included',
     bseIpftUnknown: false,
-    dp: { brokerFee: '9.5', depositoryFee: '3.5', waiveBrokerFeeBelow: '0' }
+    dp: { brokerFee: '9.5', depositoryFee: '3.5', waiveBrokerFeeBelow: '0', femaleHolderDiscount: '0.25' }
   },
   'Angel One': {
     ...equityRates,

@@ -61,6 +61,26 @@ describe('equity charge engine', () => {
     expect(amount(calculateTrade({ ...base, price: '100.00' }), 'DP charge')).toBe('20.00');
   });
 
+  it('applies first-holder delivery DP reductions only where the broker passes them through', () => {
+    const sell = { price: 100, quantity: 1, exchange: 'NSE', mode: 'DELIVERY', side: 'SELL', femaleFirstHolder: true } as const;
+    expect(amount(calculateTrade(sell), 'DP charge')).toBe('19.75');
+    expect(amount(calculateTrade({ ...sell, price: '99.99' }), 'DP charge')).toBe('3.25');
+    expect(amount(calculateTrade(sell, BROKER_RULES.Zerodha), 'DP charge')).toBe('12.75');
+    expect(amount(calculateTrade(sell, BROKER_RULES['Angel One']), 'DP charge')).toBe('20.00');
+    expect(amount(calculateTrade({ ...sell, mode: 'INTRADAY' }), 'DP charge')).toBe('0.00');
+  });
+
+  it('uses the supplied BSE percentage in the transaction charge and GST', () => {
+    const buy = { price: 100, quantity: 100, exchange: 'BSE', mode: 'INTRADAY', side: 'BUY' } as const;
+    const custom = calculateTrade({ ...buy, bseFeePercent: '0.1' });
+    expect(amount(calculateTrade(buy), 'Exchange transaction charge')).toBe('0.38');
+    expect(amount(custom, 'Exchange transaction charge')).toBe('10.00');
+    expect(amount(custom, 'GST')).toBe('3.60');
+    expect(amount(calculateTrade({ ...buy, bseFeePercent: 0 }), 'Exchange transaction charge')).toBe('0.00');
+    expect(amount(calculateTrade({ ...buy, exchange: 'NSE', bseFeePercent: '0.1' }), 'Exchange transaction charge')).toBe('0.31');
+    expect(() => calculateTrade({ ...buy, bseFeePercent: '1.01' })).toThrow(/between 0% and 1%/);
+  });
+
   it('avoids double charging Zerodha NSE IPFT and flags unverified Groww BSE IPFT', () => {
     const base = { price: 100, quantity: 2, mode: 'DELIVERY', side: 'BUY' } as const;
     const bse = calculateTrade({ ...base, exchange: 'BSE' });

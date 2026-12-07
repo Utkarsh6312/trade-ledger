@@ -61,6 +61,14 @@
             </div></fieldset>
             <div class="fields">
               <label>Exchange<select name="exchange" id="exchange"><option>NSE</option><option>BSE</option></select></label>
+              <label id="bse-fee-field" hidden>BSE fee (%)
+                <input id="bse-fee" type="number" inputmode="decimal" min="0" max="1" step="any" placeholder="0.00375" aria-describedby="bse-fee-hint">
+                <span class="hint" id="bse-fee-hint">Blank uses the standard A/B rate.</span>
+              </label>
+              <label id="demat-holder-field">First demat holder<select id="demat-holder">
+                <option value="standard">Standard tariff</option>
+                <option value="female">Female holder</option>
+              </select></label>
             </div>
             <section class="quote-card" aria-labelledby="quote-heading">
               <div class="quote-head"><h3 id="quote-heading">Trade prices</h3><span id="quote-status" class="badge">Manual quote</span></div>

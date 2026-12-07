@@ -1,5 +1,34 @@
 import { expect, test } from '@playwright/test';
 
+test('BSE fee and demat holder inputs update fees and the broker comparison', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/');
+  const bseFee = page.getByLabel('BSE fee (%)');
+  const exchange = page.getByLabel('Exchange');
+  const holder = page.getByLabel('First demat holder');
+  await expect(bseFee).toBeHidden();
+  await page.getByLabel('Buy price (₹)').fill('100');
+  await page.getByLabel('Quantity').fill('100');
+  await holder.selectOption('female');
+  await expect(page.getByRole('row', { name: /DP charge/ })).toContainText('₹19.75');
+  await exchange.selectOption('BSE');
+  const exchangeCharge = page.getByRole('row', { name: /Exchange transaction charge/ });
+  await expect(exchangeCharge.getByRole('cell').first()).toHaveText('₹0.38');
+  const defaultBreakEven = await page.locator('#break-even').textContent();
+  await bseFee.fill('0.1');
+  await expect(exchangeCharge.getByRole('cell').first()).toHaveText('₹10.00');
+  await expect(exchangeCharge.getByRole('cell').last()).toHaveText('₹10.00');
+  await expect(page.locator('#break-even')).not.toHaveText(defaultBreakEven!);
+  await expect(page.locator('#comparison-lines tr[data-selected=true] td').nth(1)).toHaveText((await page.locator('#sell-total').textContent())!);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await bseFee.fill('1.1');
+  await expect(bseFee).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#profit')).toHaveText('—');
+  await exchange.selectOption('NSE');
+  await expect(bseFee).toBeHidden();
+  await expect(exchangeCharge.getByRole('cell').first()).toHaveText('₹0.31');
+});
+
 test('sell-first intraday uses the sell entry and buy exit with intraday charges', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto('/');

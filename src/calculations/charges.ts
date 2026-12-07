@@ -27,7 +27,15 @@ export function calculateTrade(input: TradeInput, rules: ChargeRules = BROKER_RU
   // STT Rules 2004, rule 4. Round taxable turnover and the resulting tax to rupees.
   add('STT', gross.toDecimalPlaces(0, Decimal.ROUND_HALF_UP).mul(rules.stt[input.mode][input.side]));
   add('Stamp duty', buy ? gross.mul(rules.stamp[input.mode]) : 0);
-  const exchangeFee = gross.mul(rules.exchange[input.exchange]);
+  let exchangeRate = new Decimal(rules.exchange[input.exchange]);
+  if (input.exchange === 'BSE' && input.bseFeePercent !== undefined) {
+    const percent = new Decimal(input.bseFeePercent);
+    if (!percent.isFinite() || percent.lt(0) || percent.gt(1)) {
+      throw new Error('BSE transaction fee must be between 0% and 1%.');
+    }
+    exchangeRate = percent.div(100);
+  }
+  const exchangeFee = gross.mul(exchangeRate);
   const sebiFee = gross.mul(rules.sebi);
   add('Exchange transaction charge', exchangeFee);
   add('SEBI turnover fee', sebiFee);
@@ -42,12 +50,15 @@ export function calculateTrade(input: TradeInput, rules: ChargeRules = BROKER_RU
   } else {
     add('IPFT', 0, rules.bseIpftUnknown ? 'unknown' : undefined);
     if (rules.bseIpftUnknown) notices.push('Unverified BSE IPFT is excluded.');
-    notices.push('BSE estimates use the standard A/B rate. Fees can vary by security group.');
+    notices.push(input.bseFeePercent === undefined
+      ? 'BSE estimates use the standard A/B rate. Fees can vary by security group.'
+      : `BSE estimates use the entered transaction fee of ${exchangeRate.mul(100).toString()}% on each side.`);
   }
 
   const dp = rules.dp;
+  const holderDiscount = input.femaleFirstHolder ? dp.femaleHolderDiscount ?? 0 : 0;
   const dpFee = !buy && delivery
-    ? new Decimal(dp.depositoryFee).plus(gross.lt(dp.waiveBrokerFeeBelow) ? 0 : dp.brokerFee)
+    ? new Decimal(dp.depositoryFee).minus(holderDiscount).plus(gross.lt(dp.waiveBrokerFeeBelow) ? 0 : dp.brokerFee)
     : new Decimal(0);
   add('DP charge', dpFee);
   add('GST', brokerFee.plus(exchangeFee).plus(sebiFee).plus(ipft).plus(dpFee).mul(rules.gst));
